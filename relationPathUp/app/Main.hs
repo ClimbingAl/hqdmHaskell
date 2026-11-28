@@ -33,7 +33,7 @@ import HqdmMermaid (
     insertBRNodeName
     )
 
-import HqdmLib (HqdmTriple(..))
+import HqdmLib (BinaryRelation(..))
 
 import qualified Data.ByteString.Lazy as BL
 import Data.Csv (HasHeader( NoHeader ), decode)
@@ -69,8 +69,8 @@ main = do
     hqdmRelationSets <- fmap V.toList . decode @HqdmBinaryRelation NoHeader <$> BL.readFile inputRelationsFile
     let relationsInputModel =  fromRight [] hqdmRelationSets
 
-    hqdmTriples <- fmap V.toList . decode @HqdmTriple NoHeader <$> BL.readFile inputEntityTypeFile
-    let hqdmInputModel = fromRight [] hqdmTriples
+    binaryRelations <- fmap V.toList . decode @BinaryRelation NoHeader <$> BL.readFile inputEntityTypeFile
+    let hqdmInputModel = fromRight [] binaryRelations
 
     let superBRPathToUniversal = superRelationPathsToUniversalRelation [[relId]] relationsInputModel
     let subBRTree = findSubBinaryRelationTree [[relId]] relationsInputModel

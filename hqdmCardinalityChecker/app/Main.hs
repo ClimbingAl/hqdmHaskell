@@ -26,7 +26,7 @@ import HqdmRelations (
     )
 
 import HqdmLib (
-    HqdmTriple (..),
+    BinaryRelation (..),
     getSubjects,
     uniqueIds
     )
@@ -85,13 +85,13 @@ main = do
     putStr ("**hqdmCardinalityChecker**\n\nLoading model files and the supplied input file of processed mapped User Data, from file '" ++ inputFile ++ "'.\n\nPART1: CARDINALITY VIOLATION CHECKS\n\n")
 
     -- Load HqdmAllAsData
-    hqdmTriples <- fmap V.toList . decode @HqdmTriple NoHeader <$> BL.readFile inputEntityTypeFile
-    let hqdmInputModel = fromRight [] hqdmTriples
+    binaryRelations <- fmap V.toList . decode @BinaryRelation NoHeader <$> BL.readFile inputEntityTypeFile
+    let hqdmInputModel = fromRight [] binaryRelations
 
     hqdmRelationSets <- fmap V.toList . decode @HqdmBinaryRelation NoHeader <$> BL.readFile inputRelationsFile
     let relationsInputModel =  fromRight [] hqdmRelationSets
 
-    modelData <- fmap V.toList . decode @HqdmTriple NoHeader <$> BL.readFile inputFile
+    modelData <- fmap V.toList . decode @BinaryRelation NoHeader <$> BL.readFile inputFile
     let pureModelData = fromRight [] modelData
 
     let uniqueJoinNodes = uniqueIds $ getSubjects pureModelData

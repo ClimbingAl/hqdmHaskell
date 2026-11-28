@@ -4,7 +4,7 @@
 parse an input file of Hqdm Triples from Magma Core (and exported using Fuseki) to clean it up for
 hadmMapToPure and further processing in hqdmHaskell.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Usage: PrepareHqdmTriplesForImport.py <input_file.csv> <output_file.csv>
+Usage: PrepareBinaryRelationsForImport.py <input_file.csv> <output_file.csv>
 """
 import sys
 import os

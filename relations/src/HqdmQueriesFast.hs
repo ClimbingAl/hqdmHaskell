@@ -127,33 +127,33 @@ findSubBinaryRelationTreeFastest index initialIntIds =
 -- Filter the given HqdmAllAsData joined triples by a given set of relations (relSet)
 -- This filtering is done by finding the all the sub-binary relation sets of the given set
 -- and returning only the joined triples that are ordered pairs from those sets.
-fastFilterRelsBy :: HqdmRelations.RelationId -> [HqdmLib.HqdmTriple] -> IdMapping -> RelationIntIndex -> [HqdmLib.HqdmTriple]
+fastFilterRelsBy :: HqdmRelations.RelationId -> [HqdmLib.BinaryRelation] -> IdMapping -> RelationIntIndex -> [HqdmLib.BinaryRelation]
 fastFilterRelsBy relSet tpls mapping trieIdx = go tpls
     where
         subBrels = concat $ findSubBinaryRelationTreeUUID mapping trieIdx [relSet]
 
         go tpls = [values | values <- tpls, HqdmLib.predicate values `elem` subBrels]
 
-fastFilterRelsByPart::[HqdmLib.HqdmTriple] -> IdMapping -> RelationIntIndex -> [HqdmLib.HqdmTriple]
+fastFilterRelsByPart::[HqdmLib.BinaryRelation] -> IdMapping -> RelationIntIndex -> [HqdmLib.BinaryRelation]
 fastFilterRelsByPart = fastFilterRelsBy HqdmQueries.part
 
-fastFilterRelsBySet::[HqdmLib.HqdmTriple] -> IdMapping -> RelationIntIndex -> [HqdmLib.HqdmTriple]
+fastFilterRelsBySet::[HqdmLib.BinaryRelation] -> IdMapping -> RelationIntIndex -> [HqdmLib.BinaryRelation]
 fastFilterRelsBySet = fastFilterRelsBy HqdmQueries.set
 
-fastFilterRelsByBeginning::[HqdmLib.HqdmTriple] -> IdMapping -> RelationIntIndex -> [HqdmLib.HqdmTriple]
+fastFilterRelsByBeginning::[HqdmLib.BinaryRelation] -> IdMapping -> RelationIntIndex -> [HqdmLib.BinaryRelation]
 fastFilterRelsByBeginning = fastFilterRelsBy HqdmQueries.beginning
 
-fastFilterRelsByEnding::[HqdmLib.HqdmTriple] -> IdMapping -> RelationIntIndex -> [HqdmLib.HqdmTriple]
+fastFilterRelsByEnding::[HqdmLib.BinaryRelation] -> IdMapping -> RelationIntIndex -> [HqdmLib.BinaryRelation]
 fastFilterRelsByEnding = fastFilterRelsBy HqdmQueries.ending
 
-fastFilterRelsByAttribute::[HqdmLib.HqdmTriple] -> IdMapping -> RelationIntIndex -> [HqdmLib.HqdmTriple]
+fastFilterRelsByAttribute::[HqdmLib.BinaryRelation] -> IdMapping -> RelationIntIndex -> [HqdmLib.BinaryRelation]
 fastFilterRelsByAttribute = fastFilterRelsBy HqdmQueries.attribute
 
-fastFilterRelsByNameAttribute::[HqdmLib.HqdmTriple] -> IdMapping -> RelationIntIndex -> [HqdmLib.HqdmTriple]
+fastFilterRelsByNameAttribute::[HqdmLib.BinaryRelation] -> IdMapping -> RelationIntIndex -> [HqdmLib.BinaryRelation]
 fastFilterRelsByNameAttribute = fastFilterRelsBy HqdmQueries.nameAttribute
 
 -- fastFilterRelsBy BrelId and RangeId
-fastFilterRelsByBrelAndRangeId :: HqdmRelations.RelationId -> HqdmLib.Id -> [HqdmLib.HqdmTriple] -> IdMapping -> RelationIntIndex -> [HqdmLib.HqdmTriple]
+fastFilterRelsByBrelAndRangeId :: HqdmRelations.RelationId -> HqdmLib.Id -> [HqdmLib.BinaryRelation] -> IdMapping -> RelationIntIndex -> [HqdmLib.BinaryRelation]
 fastFilterRelsByBrelAndRangeId relSet rangeId tpls mapping trieIdx = go tpls
     where
         subBrels = concat $ findSubBinaryRelationTreeUUID mapping trieIdx [relSet]

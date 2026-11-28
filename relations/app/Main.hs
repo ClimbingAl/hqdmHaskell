@@ -30,7 +30,7 @@ import HqdmRelations (
     )
 
 import HqdmLib (
-    HqdmTriple,
+    BinaryRelation,
     uniqueIds,
     lookupSubtypes)
 
@@ -52,8 +52,8 @@ hqdmInputFilename = "../HqdmTypes_v5Mapped.csv"  -- hqdmAllAsDataFormal1_NoExten
 exampleBrelId::UUID
 exampleBrelId = fromJust $ fromString "c037270e-801f-4957-ad79-239954cedc37" -- individual hqdm:member_of class_of_individual
 
-allSupertypeRels:: [HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> [Maybe (HqdmRelations.RelationId, String)]
-allSupertypeRels hqdmTriples pureBrels = fmap (\ x -> HqdmRelations.findSuperBinaryRelation' (HqdmRelations.getPureRelationId x) hqdmTriples pureBrels) pureBrels
+allSupertypeRels:: [HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> [Maybe (HqdmRelations.RelationId, String)]
+allSupertypeRels binaryRelations pureBrels = fmap (\ x -> HqdmRelations.findSuperBinaryRelation' (HqdmRelations.getPureRelationId x) binaryRelations pureBrels) pureBrels
 
 main :: IO ()
 main = do
@@ -61,7 +61,7 @@ main = do
 
     csvData <- BL.readFile hqdmRelationsInputFilename
 
-    -- Decode returns an Either String (V.Vector HqdmTriple)
+    -- Decode returns an Either String (V.Vector BinaryRelation)
     let decodeResult = decode @HqdmRelations.HqdmBinaryRelation NoHeader csvData
 
     case decodeResult of
@@ -79,9 +79,9 @@ main = do
             putStr "Number of relation ids is:\n\n"
             print (length uniqueNodes)
 
-    hqdmTriples <- fmap V.toList . decode @HqdmLib.HqdmTriple NoHeader <$> BL.readFile hqdmInputFilename
+    binaryRelations <- fmap V.toList . decode @HqdmLib.BinaryRelation NoHeader <$> BL.readFile hqdmInputFilename
 
-    let hqdmInputModel = fromRight [] hqdmTriples
+    let hqdmInputModel = fromRight [] binaryRelations
 
     putStr "\n\nLoaded HqdmAllAsData\n\n"
 

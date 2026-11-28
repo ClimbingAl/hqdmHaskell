@@ -98,7 +98,7 @@ where
 
 import qualified HqdmLib (
     Id,
-    HqdmTriple(..),
+    BinaryRelation(..),
     HqdmRDFTriple(..),
     RelationPair,
     HqdmHasSupertype,
@@ -124,7 +124,7 @@ import qualified HqdmLib (
     printableCollapsedList,
     printableRelationPairs,
     exportAsTriples,
-    csvTriplesFromHqdmTriples,
+    csvTriplesFromBinaryRelations,
     screenCharOffset,
     fmtString,
     deleteItemsFromList,
@@ -383,7 +383,7 @@ printRelation rel = "RELATION SPECIFICATION:\n\tDomain: " ++ Data.UUID.toString 
   "\n\tInverse: " ++ Data.UUID.toString (getPureInverseOf rel) ++ "\n"
 
 
-printRelationWithTypeNames :: HqdmBinaryRelation -> [HqdmLib.HqdmTriple] -> String
+printRelationWithTypeNames :: HqdmBinaryRelation -> [HqdmLib.BinaryRelation] -> String
 printRelationWithTypeNames rel tpls = "RELATION SPECIFICATION:\n\tDomain: " ++
   Data.UUID.toString (getPureDomain rel) ++ " type `" ++
   Data.UUID.toString (fromJust (HqdmLib.lookupHqdmType $ HqdmLib.lookupHqdmOne (getPureDomain rel) tpls)) ++ "'" ++
@@ -415,7 +415,7 @@ getBrelDomainFromRels relId brels = HqdmLib.headIfUUIDPresentOrNil [pureDomain v
 getBrelRangeFromRels :: RelationId -> [HqdmBinaryRelation] -> HqdmLib.Id
 getBrelRangeFromRels relId brels = HqdmLib.headIfUUIDPresentOrNil [pureRange values | values <- brels, relId == pureBinaryRelationId values]
 
-findBrelDomainSupertypes :: RelationId -> [HqdmBinaryRelation] -> [HqdmLib.HqdmTriple] -> [HqdmLib.Id]
+findBrelDomainSupertypes :: RelationId -> [HqdmBinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmLib.Id]
 findBrelDomainSupertypes relId brels = HqdmLib.lookupSupertypeOf (getBrelDomainFromRels relId brels)
 
 findBrelFromId :: RelationId -> [HqdmBinaryRelation] -> [HqdmBinaryRelation]
@@ -432,7 +432,7 @@ findBrelsFromIds relIds brels = concatMap ( \ x -> take 1 [values | values <- br
 
 -- | superRelationPathsToUniversalRelation
 -- From all the Binary Relations given find all the BR supertypes of a given RelationId
--- (supplied as a [[RelationId]]). This takes only has_supertype statements as [HqdmTriple].
+-- (supplied as a [[RelationId]]). This takes only has_supertype statements as [BinaryRelation].
 -- The ouput is a list of layers from the supplied subtype to the termination empty layer
 -- above thing.
 superRelationPathsToUniversalRelation :: [[RelationId]] -> [HqdmBinaryRelation] -> [[RelationId]]
@@ -480,13 +480,13 @@ printablePathFromTuples tpls = concatMap (\ x -> printableLayer x ++ HqdmLib.fmt
 
 -- | printablePathFromTuplesWithDomainAndRange
 -- Renders a layered path list of Tuples from the source to the destination as printable text.
-printablePathFromTuplesWithDomainAndRange :: [[(RelationId, String)]] -> [HqdmBinaryRelation] -> [HqdmLib.HqdmTriple] -> String
+printablePathFromTuplesWithDomainAndRange :: [[(RelationId, String)]] -> [HqdmBinaryRelation] -> [HqdmLib.BinaryRelation] -> String
 printablePathFromTuplesWithDomainAndRange tuples brels tpls  = reverse $ drop 303 (reverse $ concatMap (\ x -> printableLayerWithDomainAndRange x brels tpls ++ HqdmLib.fmtString "^\n" ++ HqdmLib.fmtString "/|\\\n" ++ HqdmLib.fmtString "|\n")  (reverse tuples))
 
-getDomainName :: RelationId -> [HqdmBinaryRelation] -> [HqdmLib.HqdmTriple] -> String
+getDomainName :: RelationId -> [HqdmBinaryRelation] -> [HqdmLib.BinaryRelation] -> String
 getDomainName rid brels tpls = Data.UUID.toString (HqdmLib.headIfUUIDPresentOrNil $ HqdmLib.findHqdmTypesInList [pureDomain $ (headIfBRELPresentOrNullRel (findBrelFromId rid brels))] tpls)
 
-getRangeName :: RelationId -> [HqdmBinaryRelation] -> [HqdmLib.HqdmTriple] -> String
+getRangeName :: RelationId -> [HqdmBinaryRelation] -> [HqdmLib.BinaryRelation] -> String
 getRangeName rid brels tpls = Data.UUID.toString (HqdmLib.headIfUUIDPresentOrNil $ HqdmLib.findHqdmTypesInList [pureRange $ (headIfBRELPresentOrNullRel (findBrelFromId rid brels))] tpls)
 
 headIfBRELPresentOrNullRel :: [HqdmBinaryRelation] -> HqdmBinaryRelation
@@ -494,7 +494,7 @@ headIfBRELPresentOrNullRel x
   | not (null x)   = head x
   | otherwise      = HqdmBinaryRelation Data.UUID.nil Data.UUID.nil "" Data.UUID.nil [] 0 0 True Data.UUID.nil
 
-printableLayerWithDomainAndRange :: [(RelationId, String)] -> [HqdmBinaryRelation] -> [HqdmLib.HqdmTriple] -> String
+printableLayerWithDomainAndRange :: [(RelationId, String)] -> [HqdmBinaryRelation] -> [HqdmLib.BinaryRelation] -> String
 printableLayerWithDomainAndRange tuples brels tpls =
   concatMap (\ x -> HqdmLib.fmtString ("[" ++ getDomainName (fst x) brels tpls ++ "] " ++ snd x ++ "(" ++ Data.UUID.toString (fst x) ++ ") [" ++ getRangeName (fst x) brels tpls ++ "]\n" )) tuples
 
@@ -502,12 +502,12 @@ printableLayer :: [(RelationId, String)] -> String
 printableLayer = concatMap (\ x -> HqdmLib.fmtString (snd x ++ "," ++ Data.UUID.toString (fst x)) ++ "\n")
 
 -- | This swaps the relation names in a HqdmAllAsData dataset (it doesn't handle instance and extended subclasses)
-{-hqdmSwapTopRelationNamesForIds :: [HqdmLib.HqdmTriple] -> [HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+{-hqdmSwapTopRelationNamesForIds :: [HqdmLib.BinaryRelation] -> [HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 hqdmSwapTopRelationNamesForIds hqdmTpls brels =
   fmap (`convertTopRelationByDomainAndName` brels) hqdmTpls-}
 
 -- | This swaps the relation name in a HqdmAllAsData triple (it doesn't handle instance and extended subclass triples)
-{-convertTopRelationByDomainAndName :: HqdmLib.HqdmTriple -> [HqdmBinaryRelation] -> HqdmLib.HqdmTriple
+{-convertTopRelationByDomainAndName :: HqdmLib.BinaryRelation -> [HqdmBinaryRelation] -> HqdmLib.BinaryRelation
 convertTopRelationByDomainAndName tpl brels = go tpl
   where
     pureRelMatch = HqdmLib.headIfStringPresent [ pureBinaryRelationId values | values <- brels, (HqdmLib.subject tpl == pureDomain values) && (HqdmLib.predicate tpl ==  pureBinaryRelationName values) ]
@@ -516,18 +516,18 @@ convertTopRelationByDomainAndName tpl brels = go tpl
     hqdmHasSuperclassBR = HqdmLib.headIfStringPresent [ pureBinaryRelationId values | values <- brels, hqdmHasSuperclass == pureBinaryRelationName values ]
 
     go tpl
-      | HqdmLib.predicate tpl==hqdmType = HqdmLib.HqdmTriple (HqdmLib.subject tpl) hqdmTypeBR (HqdmLib.object tpl)
-      | HqdmLib.predicate tpl==hqdmHasSupertype = HqdmLib.HqdmTriple (HqdmLib.subject tpl)  hqdmHasSupertypeBR (HqdmLib.object tpl)
-      | HqdmLib.predicate tpl==hqdmHasSuperclass  = HqdmLib.HqdmTriple (HqdmLib.subject tpl) hqdmHasSuperclassBR (HqdmLib.object tpl)
-      | otherwise = HqdmLib.HqdmTriple (HqdmLib.subject tpl) pureRelMatch (HqdmLib.object tpl)-}
+      | HqdmLib.predicate tpl==hqdmType = HqdmLib.BinaryRelation (HqdmLib.subject tpl) hqdmTypeBR (HqdmLib.object tpl)
+      | HqdmLib.predicate tpl==hqdmHasSupertype = HqdmLib.BinaryRelation (HqdmLib.subject tpl)  hqdmHasSupertypeBR (HqdmLib.object tpl)
+      | HqdmLib.predicate tpl==hqdmHasSuperclass  = HqdmLib.BinaryRelation (HqdmLib.subject tpl) hqdmHasSuperclassBR (HqdmLib.object tpl)
+      | otherwise = HqdmLib.BinaryRelation (HqdmLib.subject tpl) pureRelMatch (HqdmLib.object tpl)-}
 
-{-convertRelationByDomainRangeAndName tpl brels = HqdmLib.HqdmTriple
+{-convertRelationByDomainRangeAndName tpl brels = HqdmLib.BinaryRelation
   (HqdmLib.subject tpl)
   (HqdmLib.headIfStringPresent [ pureBinaryRelationId values | values <- brels, (HqdmLib.subject tpl == pureDomain values) && (HqdmLib.predicate tpl ==  pureBinaryRelationName values) ])
   (HqdmLib.object tpl)-}
 
 -- | This finds the domain type Id from an object Id and List of accopmanying triples
-hqdmDomainTypeFromIdInList :: HqdmLib.HqdmRDFTriple -> [HqdmLib.HqdmRDFTriple] -> [HqdmLib.HqdmTriple] -> HqdmLib.Id
+hqdmDomainTypeFromIdInList :: HqdmLib.HqdmRDFTriple -> [HqdmLib.HqdmRDFTriple] -> [HqdmLib.BinaryRelation] -> HqdmLib.Id
 hqdmDomainTypeFromIdInList tpl datasetTpls topTpls = go
   where
     typeOfSubject = headIfStringPresent [ HqdmLib.obj values | values <- datasetTpls, (hqdmTypeRelIdAsString == HqdmLib.pred values || hqdmType == HqdmLib.pred values) && (HqdmLib.sub tpl == HqdmLib.sub values) ]
@@ -540,7 +540,7 @@ headIfStringPresent x
   | otherwise      = ""
 
 -- | This finds the range type Id from an object Id and List of accopmanying triples
-hqdmRangeTypeFromIdInList :: HqdmLib.HqdmRDFTriple -> [HqdmLib.HqdmRDFTriple] -> [HqdmLib.HqdmTriple] -> HqdmLib.Id
+hqdmRangeTypeFromIdInList :: HqdmLib.HqdmRDFTriple -> [HqdmLib.HqdmRDFTriple] -> [HqdmLib.BinaryRelation] -> HqdmLib.Id
 hqdmRangeTypeFromIdInList tpl datasetTpls topTpls = go
   where
     typeOfObject = headIfStringPresent [ HqdmLib.obj values | values <- datasetTpls, (hqdmTypeRelIdAsString == HqdmLib.pred values || hqdmType == HqdmLib.pred values) && (HqdmLib.obj tpl == HqdmLib.sub values) ]
@@ -551,12 +551,12 @@ hqdmRangeTypeFromIdInList tpl datasetTpls topTpls = go
 
 -- | This swaps the relation names in a HqdmAllAsData dataset (it doesn't handle instance and extended subclasses)
 -- The first two lists should be the same input dataset(!?!?!)
-{-hqdmSwapAnyRelationNamesForIds :: [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple]-> [HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+{-hqdmSwapAnyRelationNamesForIds :: [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation]-> [HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 hqdmSwapAnyRelationNamesForIds hqdmTpls topTpls brels = fmap (\ x -> convertAnyHqdmRelationByDomainAndName x (hqdmDomainTypeFromIdInList x hqdmTpls topTpls) brels) hqdmTpls-}
 
 -- | This swaps the relation name in a HqdmAllAsData triple (it doesn't handle instance and extended subclass triples)
 -- Takes the triple and the Top Type from which it inherits its relations
-{-convertAnyHqdmRelationByDomainAndName :: HqdmLib.HqdmTriple -> HqdmLib.Id -> [HqdmBinaryRelation] -> HqdmLib.HqdmTriple
+{-convertAnyHqdmRelationByDomainAndName :: HqdmLib.BinaryRelation -> HqdmLib.Id -> [HqdmBinaryRelation] -> HqdmLib.BinaryRelation
 convertAnyHqdmRelationByDomainAndName tpl typeId brels = go tpl
   where
     pureRelMatch = HqdmLib.headIfStringPresent [ pureBinaryRelationId values | values <- brels, (typeId == pureDomain values) && (HqdmLib.predicate tpl ==  pureBinaryRelationName values) ]
@@ -570,19 +570,19 @@ convertAnyHqdmRelationByDomainAndName tpl typeId brels = go tpl
     hqdmHasRecordCreatorBR = HqdmLib.headIfStringPresent [ pureBinaryRelationId values | values <- brels, hqdmRecordCreator == pureBinaryRelationName values ]
 
     go tpl
-      | HqdmLib.predicate tpl==hqdmType = HqdmLib.HqdmTriple (HqdmLib.subject tpl) hqdmTypeBR (HqdmLib.object tpl)
-      | HqdmLib.predicate tpl==hqdmHasSupertype = HqdmLib.HqdmTriple (HqdmLib.subject tpl)  hqdmHasSupertypeBR (HqdmLib.object tpl)
-      | HqdmLib.predicate tpl==hqdmHasSuperclass  = HqdmLib.HqdmTriple (HqdmLib.subject tpl) hqdmHasSuperclassBR (HqdmLib.object tpl)
-      | HqdmLib.predicate tpl==hqdmElementOfType  = HqdmLib.HqdmTriple (HqdmLib.subject tpl) hqdmHasElementOfTypeBR (HqdmLib.object tpl)
-      | HqdmLib.predicate tpl==hqdmEntityName  = HqdmLib.HqdmTriple (HqdmLib.subject tpl) hqdmHasEntityNameBR (HqdmLib.object tpl)
-      | HqdmLib.predicate tpl==hqdmRecordCreated  = HqdmLib.HqdmTriple (HqdmLib.subject tpl) hqdmHasRecordCreatedBR (HqdmLib.object tpl)
-      | HqdmLib.predicate tpl==hqdmRecordCreator  = HqdmLib.HqdmTriple (HqdmLib.subject tpl) hqdmHasRecordCreatorBR (HqdmLib.object tpl)
-      | pureRelMatch == "" = HqdmLib.HqdmTriple (HqdmLib.subject tpl) hqdmAttributeBR (HqdmLib.object tpl)
-      | otherwise = HqdmLib.HqdmTriple (HqdmLib.subject tpl) pureRelMatch (HqdmLib.object tpl)-}
+      | HqdmLib.predicate tpl==hqdmType = HqdmLib.BinaryRelation (HqdmLib.subject tpl) hqdmTypeBR (HqdmLib.object tpl)
+      | HqdmLib.predicate tpl==hqdmHasSupertype = HqdmLib.BinaryRelation (HqdmLib.subject tpl)  hqdmHasSupertypeBR (HqdmLib.object tpl)
+      | HqdmLib.predicate tpl==hqdmHasSuperclass  = HqdmLib.BinaryRelation (HqdmLib.subject tpl) hqdmHasSuperclassBR (HqdmLib.object tpl)
+      | HqdmLib.predicate tpl==hqdmElementOfType  = HqdmLib.BinaryRelation (HqdmLib.subject tpl) hqdmHasElementOfTypeBR (HqdmLib.object tpl)
+      | HqdmLib.predicate tpl==hqdmEntityName  = HqdmLib.BinaryRelation (HqdmLib.subject tpl) hqdmHasEntityNameBR (HqdmLib.object tpl)
+      | HqdmLib.predicate tpl==hqdmRecordCreated  = HqdmLib.BinaryRelation (HqdmLib.subject tpl) hqdmHasRecordCreatedBR (HqdmLib.object tpl)
+      | HqdmLib.predicate tpl==hqdmRecordCreator  = HqdmLib.BinaryRelation (HqdmLib.subject tpl) hqdmHasRecordCreatorBR (HqdmLib.object tpl)
+      | pureRelMatch == "" = HqdmLib.BinaryRelation (HqdmLib.subject tpl) hqdmAttributeBR (HqdmLib.object tpl)
+      | otherwise = HqdmLib.BinaryRelation (HqdmLib.subject tpl) pureRelMatch (HqdmLib.object tpl)-}
 
 -- | This swaps the relation names in a HqdmAllAsData dataset (it doesn't handle instance and extended subclasses)
 -- Looks for match of domain type, relation name and range type
-hqdmSwapAnyRelationNamesForIdsStrict :: [HqdmLib.HqdmRDFTriple] -> [HqdmLib.HqdmTriple] -> [HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+hqdmSwapAnyRelationNamesForIdsStrict :: [HqdmLib.HqdmRDFTriple] -> [HqdmLib.BinaryRelation] -> [HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 hqdmSwapAnyRelationNamesForIdsStrict hqdmTpls topTpls brels = fmap (\ x -> convertAnyHqdmRelationByDomainRangeAndName x (hqdmDomainTypeFromIdInList x hqdmTpls topTpls) (hqdmRangeTypeFromIdInList x hqdmTpls topTpls) brels topTpls) hqdmTpls
 
 -- | This swaps the relation name in a HqdmAllAsData triple (it doesn't handle instance and extended subclass triples)
@@ -593,7 +593,7 @@ hqdmSwapAnyRelationNamesForIdsStrict hqdmTpls topTpls brels = fmap (\ x -> conve
 --    rangeTypeId   The type of the object (Right)
 --    brels         The list of binary relation sets
 --    topTpls       The full collection of hqdm supertype-subtype statements
-convertAnyHqdmRelationByDomainRangeAndName :: HqdmLib.HqdmRDFTriple -> HqdmLib.Id -> HqdmLib.Id -> [HqdmBinaryRelation] -> [HqdmLib.HqdmHasSupertype] -> HqdmLib.HqdmTriple
+convertAnyHqdmRelationByDomainRangeAndName :: HqdmLib.HqdmRDFTriple -> HqdmLib.Id -> HqdmLib.Id -> [HqdmBinaryRelation] -> [HqdmLib.HqdmHasSupertype] -> HqdmLib.BinaryRelation
 convertAnyHqdmRelationByDomainRangeAndName tpl domainTypeId rangeTypeId brels topTpls = go tpl
   where
     pureRelMatch = HqdmLib.headIfUUIDPresentOrNil [ pureBinaryRelationId values | values <- brels, (domainTypeId == pureDomain values) && (HqdmLib.pred tpl == pureBinaryRelationName values) && (rangeTypeId == pureRange values) ]
@@ -607,39 +607,39 @@ convertAnyHqdmRelationByDomainRangeAndName tpl domainTypeId rangeTypeId brels to
     hqdmHasRecordCreatorBR = HqdmLib.headIfUUIDPresentOrNil [ pureBinaryRelationId values | values <- brels, "record_creator" == pureBinaryRelationName values ]
 
     go tpl
-      | HqdmLib.pred tpl=="type" = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmTypeBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
-      | HqdmLib.pred tpl=="has_supertype" = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl)  hqdmHasSupertypeBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
-      | HqdmLib.pred tpl=="has_superclass"  = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmHasSuperclassBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
-      | HqdmLib.pred tpl=="data_EntityName"  = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmHasEntityNameBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
-      | HqdmLib.pred tpl=="record_created"  = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmHasRecordCreatedBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
-      | HqdmLib.pred tpl=="record_creator"  = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmHasRecordCreatorBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
-      | HqdmLib.pred tpl=="element_of_type"  = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmElementOfType (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
-      | not (Prelude.null subtypeRangeMatch) = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) ( getPureRelationId (head $ filterHigherLevelBrels (findBrelsFromIds subtypeRangeMatch brels) brels)) (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl) -- This is for the case that there is a missing subtype Range Match
-      | pureRelMatch == Data.UUID.nil = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmAttributeBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
-      | otherwise = HqdmLib.HqdmTriple (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) pureRelMatch (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
+      | HqdmLib.pred tpl=="type" = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmTypeBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
+      | HqdmLib.pred tpl=="has_supertype" = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl)  hqdmHasSupertypeBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
+      | HqdmLib.pred tpl=="has_superclass"  = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmHasSuperclassBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
+      | HqdmLib.pred tpl=="data_EntityName"  = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmHasEntityNameBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
+      | HqdmLib.pred tpl=="record_created"  = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmHasRecordCreatedBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
+      | HqdmLib.pred tpl=="record_creator"  = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmHasRecordCreatorBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
+      | HqdmLib.pred tpl=="element_of_type"  = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmElementOfType (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
+      | not (Prelude.null subtypeRangeMatch) = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) ( getPureRelationId (head $ filterHigherLevelBrels (findBrelsFromIds subtypeRangeMatch brels) brels)) (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl) -- This is for the case that there is a missing subtype Range Match
+      | pureRelMatch == Data.UUID.nil = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) hqdmAttributeBR (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
+      | otherwise = HqdmLib.BinaryRelation (fromJust $ Data.UUID.fromString $ HqdmLib.sub tpl) pureRelMatch (fromJust $ Data.UUID.fromString $ HqdmLib.obj tpl)
 
 -- | attributeStringsToUUIds
 
-{- attributeStringsToUUIds :: HqdmLib.HqdmTriple -> HqdmLib.HqdmTriple
-attributeStringsToUUIds x = if isDateTime (Just (HqdmLib.object x)) then HqdmLib.HqdmTriple (HqdmLib.subject x) (HqdmLib.predicate x) "uuid"
+{- attributeStringsToUUIds :: HqdmLib.BinaryRelation -> HqdmLib.BinaryRelation
+attributeStringsToUUIds x = if isDateTime (Just (HqdmLib.object x)) then HqdmLib.BinaryRelation (HqdmLib.subject x) (HqdmLib.predicate x) "uuid"
                           else x
   
-  -- fmap (\x -> (maybe x (\y -> HqdmLib.HqdmTriple (HqdmLib.subject x) (HqdmLib.predicate x) (y)) ()) -- Need test for whether it is a data_EntityName predicate??
+  -- fmap (\x -> (maybe x (\y -> HqdmLib.BinaryRelation (HqdmLib.subject x) (HqdmLib.predicate x) (y)) ()) -- Need test for whether it is a data_EntityName predicate??
 -}
 
 -- | isSubtype
 -- Boolean test to see if the first Type Id is a Subtype of the supplied second Type Id.  True if so.
-isSubtype :: HqdmLib.Id -> HqdmLib.Id -> [HqdmLib.HqdmTriple] -> Bool
+isSubtype :: HqdmLib.Id -> HqdmLib.Id -> [HqdmLib.BinaryRelation] -> Bool
 isSubtype id superTypeId tpls = id `elem` (concat (HqdmLib.findSubtypeTree [[superTypeId]] tpls))
 
 -- | subtypesOfFilter
 -- Filter a list of given Type tuples to select only those that are subtypes of the given type Id
-subtypesOfFilter :: [(HqdmLib.Id,HqdmLib.Id)] -> HqdmLib.Id -> [HqdmLib.HqdmTriple] -> [(HqdmLib.Id,HqdmLib.Id)]
+subtypesOfFilter :: [(HqdmLib.Id,HqdmLib.Id)] -> HqdmLib.Id -> [HqdmLib.BinaryRelation] -> [(HqdmLib.Id,HqdmLib.Id)]
 subtypesOfFilter ids superTypeId tpls = filter (\ x -> isSubtype (snd x) superTypeId tpls) ids
 
 -- | sortOnUuid
 -- Sort a list of triples by the subject (uuid) field.
-sortOnUuid :: [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple]
+sortOnUuid :: [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation]
 sortOnUuid = sortOn HqdmLib.subject
 
 sortOnStringUuid :: [HqdmLib.HqdmRDFTriple] -> [HqdmLib.HqdmRDFTriple]
@@ -656,7 +656,7 @@ findBrelsAndNamesWithDomains ids brels = zip (findBrelsWithDomains ids brels) (f
 
 -- | findSuperBinaryRelation
 -- Takes a type RelationId, finds its domain's supertype(s) and returns the closest match(es?)
-findSuperBinaryRelation :: RelationId -> [HqdmLib.HqdmTriple] -> [HqdmBinaryRelation] -> [(RelationId, String)]
+findSuperBinaryRelation :: RelationId -> [HqdmLib.BinaryRelation] -> [HqdmBinaryRelation] -> [(RelationId, String)]
 findSuperBinaryRelation relId tpls brels = goFind relId tpls brels
   where
     relName = getRelationNameFromRels relId brels
@@ -676,7 +676,7 @@ headListIfPresent :: [a] -> Maybe a
 headListIfPresent []     = Nothing
 headListIfPresent (a:as) = Just a
 
-findSuperBinaryRelation' :: RelationId -> [HqdmLib.HqdmTriple] -> [HqdmBinaryRelation] -> Maybe (RelationId, String)
+findSuperBinaryRelation' :: RelationId -> [HqdmLib.BinaryRelation] -> [HqdmBinaryRelation] -> Maybe (RelationId, String)
 findSuperBinaryRelation' relId tpls brels =
   headListIfPresent [x | x <-
     findBrelsAndNamesWithDomains
@@ -819,7 +819,7 @@ findSubBinaryRelationTreeFast' initialIds hqdmBrels =
         -- 4. Fast union to track visited nodes
         nextVisited         = Set.union visited filteredNewLayerSet
 
-printableErrorResults:: [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)] -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> String
+printableErrorResults:: [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)] -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> String
 printableErrorResults errs hqdm tpls =
     concatMap (\ x ->
         "\n\nObject Id:" ++ show  (Data.UUID.toString (thdOf3 x)) ++ " of type '" ++ Data.UUID.toString (fromJust (HqdmLib.lookupHqdmType (HqdmLib.lookupHqdmOne (thdOf3 x) tpls))) ++ "'" ++
@@ -881,7 +881,7 @@ validityFilter checkResults = [values | values <- checkResults,  not ((fstOf3 va
 --    hqdm    : Hqdm AllAsData Types
 --    brels   : Hqdm Binary Relation Sets
 --    results : The list of aggregated results
-cardinalityTestAllObjects:: [HqdmLib.Id] -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> [HqdmBinaryRelation] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)]
+cardinalityTestAllObjects:: [HqdmLib.Id] -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmBinaryRelation] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)]
 cardinalityTestAllObjects uuids tplsAll hqdm brels results = go uuids tplsAll hqdm brels results
     where
         uuid = head uuids
@@ -896,7 +896,7 @@ cardinalityTestAllObjects uuids tplsAll hqdm brels results = go uuids tplsAll hq
 
 -- | getTypeIdFromObject
 -- Get the Id of the Hqdm Type from a supplied set of triples for a joined Hqdm object ### Implement test for this?
-getTypeIdFromObject:: [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> HqdmLib.Id
+getTypeIdFromObject:: [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> HqdmLib.Id
 getTypeIdFromObject objTpls hqdm = HqdmLib.headIfUUIDPresentOrNil $ HqdmLib.lookupHqdmIdsFromTypePredicates hqdm (fromJust $ HqdmLib.lookupHqdmType objTpls)
 
 -- | cardinalityMetAllRels
@@ -905,7 +905,7 @@ getTypeIdFromObject objTpls hqdm = HqdmLib.headIfUUIDPresentOrNil $ HqdmLib.look
 -- Take the following arguments:
 --    tpls   : Triples for an object
 --    brels  : Binary relation sets expected for this [HQDM] type of object
-cardinalityMetAllRels:: [HqdmLib.HqdmTriple] -> [HqdmBinaryRelation] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)]
+cardinalityMetAllRels:: [HqdmLib.BinaryRelation] -> [HqdmBinaryRelation] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)]
 cardinalityMetAllRels _ [] = []
 cardinalityMetAllRels [] _ = []
 cardinalityMetAllRels tpls (brel : brels) = relationSetAndIdCheck (cardinalityMet tpls brel) brel (HqdmLib.subject $ head tpls) : cardinalityMetAllRels tpls brels
@@ -916,7 +916,7 @@ cardinalityMetAllRels tpls (brel : brels) = relationSetAndIdCheck (cardinalityMe
 -- Take the following arguments:
 --    tpls   : Triples for an object
 --    brel  : Binary relation set for checking object with
-cardinalityMet:: [HqdmLib.HqdmTriple] -> HqdmBinaryRelation -> RelationCheck
+cardinalityMet:: [HqdmLib.BinaryRelation] -> HqdmBinaryRelation -> RelationCheck
 cardinalityMet tpls brel = go
     where
         brelId = getPureRelationId brel
@@ -940,7 +940,7 @@ cardinalityMet tpls brel = go
 --    hqdm    : Hqdm AllAsData Types
 --    brels   : Hqdm Binary Relation Sets
 --    results : The list of aggregated results
-rangeTestAllObjects:: [HqdmLib.Id] -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> [HqdmBinaryRelation] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)]
+rangeTestAllObjects:: [HqdmLib.Id] -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmBinaryRelation] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)]
 rangeTestAllObjects uuids tplsAll hqdm brels results = go uuids tplsAll hqdm brels results
     where
         uuid = head uuids
@@ -961,7 +961,7 @@ rangeTestAllObjects uuids tplsAll hqdm brels results = go uuids tplsAll hqdm bre
 --    tplsAll: The dataset that contains the objects to be tested
 --    hqdm   : Hqdm AllAsData Types
 --    brels  : Binary relation sets expected for this [HQDM] type of object
-rangeMetAllRels:: [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> [HqdmBinaryRelation] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)]
+rangeMetAllRels:: [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmBinaryRelation] -> [(RelationCheck, HqdmBinaryRelation, HqdmLib.Id)]
 rangeMetAllRels _ _ _ [] = []
 rangeMetAllRels _ _ [] _ = []
 rangeMetAllRels _ [] _ _ = []
@@ -976,7 +976,7 @@ rangeMetAllRels tpls tplsAll hqdm (brel : brels) = relationSetAndIdCheck (rangeM
 --    tplsAll: The dataset that contains the objects to be tested
 --    hqdm   : Triples for the HQDM AllAsData Types
 --    brel   : Binary relation set for checking the range of this object's relationships that are of this BRel Set
-rangeMet:: [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> HqdmBinaryRelation -> RelationCheck
+rangeMet:: [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> HqdmBinaryRelation -> RelationCheck
 rangeMet tpls tplsAll hqdm brel = go
     where
         brelRange = getPureRange brel
@@ -996,10 +996,10 @@ data RelationCheckTest = RelationCheckTest
     rangeInstanceOfBrel :: String,
     typeOfInstanceOfBrel :: String,
     idOfType :: String,
-    tpls :: [HqdmLib.HqdmTriple]
+    tpls :: [HqdmLib.BinaryRelation]
    } deriving (Eq, Show, Generic)
 
-rangeMetTest:: [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> HqdmBinaryRelation -> RelationCheckTest
+rangeMetTest:: [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> HqdmBinaryRelation -> RelationCheckTest
 rangeMetTest tpls tplsAll hqdm brel = go tpls
     where
         brelRange = getPureRange brel

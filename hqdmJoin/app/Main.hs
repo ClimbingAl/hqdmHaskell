@@ -87,8 +87,8 @@ import HqdmRelations (
 
 import HqdmLib (
     Id,
-    HqdmTriple(..),
-    HqdmTriple(subject, predicate, object),
+    BinaryRelation(..),
+    BinaryRelation(subject, predicate, object),
     RelationPair,
     HqdmHasSupertype,
     getSubjects,
@@ -114,7 +114,7 @@ import HqdmLib (
     printableCollapsedList,
     printableRelationPairs,
     exportAsTriples,
-    csvTriplesFromHqdmTriples,
+    csvTriplesFromBinaryRelations,
     screenCharOffset,
     fmtString
     )
@@ -199,12 +199,12 @@ main = do
     --putStr ("\nLoaded Relation SET Data.  Now load HQDM types and their relations all as data from " ++ hqdmInputFilename)
 
     -- Load HqdmAllAsData
-    hqdmTriples <- fmap V.toList . decode @HqdmTriple NoHeader <$> BL.readFile hqdmInputFilename
-    let hqdmInputModel = fromRight [] hqdmTriples
+    binaryRelations <- fmap V.toList . decode @BinaryRelation NoHeader <$> BL.readFile hqdmInputFilename
+    let hqdmInputModel = fromRight [] binaryRelations
     --print hqdmInputModel
     --putStr "\n\nLoaded HqdmAllAsData\n\n"
 
-    joinModelTriples <- fmap V.toList . decode @HqdmTriple NoHeader <$> BL.readFile joinModelFilename
+    joinModelTriples <- fmap V.toList . decode @BinaryRelation NoHeader <$> BL.readFile joinModelFilename
     let joinInputModel = fromRight [] joinModelTriples
     putStr ("\n\nLoaded Model to Join: " ++ joinModelFilename)
 
@@ -226,7 +226,7 @@ main = do
     --print(isSubtype (snd $ head typeIdsOfJoinObjects) spatio_temporal_extent subtypes )
 
     let elementOfTypeName = HqdmRelations.getRelationNameFromRels elementOfType relationsInputModel
-    let elementOfTypeTriples = fmap (\ x -> HqdmTriple (fst x) elementOfTypeName (snd x)) onlySubtypesOfSte
+    let elementOfTypeTriples = fmap (\ x -> BinaryRelation (fst x) elementOfTypeName (snd x)) onlySubtypesOfSte
 
     --putStr "\nNew element_of_type triples\n\n"
     --print elementOfTypeTriples
@@ -236,7 +236,7 @@ main = do
 
     let onlySubtypesOfClass = HqdmRelations.subtypesOfFilter typeIdsOfJoinObjects hqdmClass subtypes
     let hasSuperClassName = HqdmRelations.getRelationNameFromRels hasSuperclass relationsInputModel
-    let hasSuperclassTriples = fmap (\ x -> HqdmTriple (fst x) hasSuperClassName (snd x)) onlySubtypesOfClass
+    let hasSuperclassTriples = fmap (\ x -> BinaryRelation (fst x) hasSuperClassName (snd x)) onlySubtypesOfClass
 
     --putStr "\nNew class triples\n\n"
     --print hasSuperclassTriples
@@ -251,7 +251,7 @@ main = do
     --putStr "\nNow do the join and show the results:\n\n"
 
     let joinedResults = HqdmRelations.sortOnUuid $ joinInputModel ++ hasSuperclassTriples ++ elementOfTypeTriples
-    --putStr (concat $ HqdmLib.csvTriplesFromHqdmTriples joinedResults)
+    --putStr (concat $ HqdmLib.csvTriplesFromBinaryRelations joinedResults)
 
     --putStr "\nResults length:"
     --print (length joinedResults)
@@ -259,7 +259,7 @@ main = do
     let allRelationIdJoinedTriples =  HqdmRelations.sortOnUuid $ HqdmRelations.hqdmSwapAnyRelationNamesForIdsStrict joinedResults hqdmInputModel relationsInputModel
 
     -- putStr "\nExport the joined model all with predicates as Relation Ids:\n\n"
-    -- putStr (concat $ HqdmLib.csvTriplesFromHqdmTriples allRelationIdJoinedTriples )    
+    -- putStr (concat $ HqdmLib.csvTriplesFromBinaryRelations allRelationIdJoinedTriples )    
 
     ----------------------------------------
     -- LOAD Pre-Joined Triples

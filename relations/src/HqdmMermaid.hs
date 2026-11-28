@@ -30,7 +30,7 @@ module HqdmMermaid (
 
 import HqdmLib
     ( Id,
-      HqdmTriple,
+      BinaryRelation,
       headIfUUIDPresent,
       uniqueIds,
       deleteItemsFromList,
@@ -130,7 +130,7 @@ mermaidTDTopAndTail body = "%%{init: { \"flowchart\": { \"htmlLabels\": true, \"
 insertBRsinString :: String -> String
 insertBRsinString str = concatMap (++ " <br> ") (splitOn "_" str)
 
-insertEntityNodeName :: HqdmLib.Id -> [HqdmLib.HqdmTriple] -> String
+insertEntityNodeName :: HqdmLib.Id -> [HqdmLib.BinaryRelation] -> String
 insertEntityNodeName id hqdm = "\t" ++ toString id ++ "[" ++ insertBRsinString ( toString $ fromJust $ HqdmLib.headIfUUIDPresent (HqdmLib.lookupHqdmTypeFromAll hqdm id)) ++ "]" ++ mermaidNodePaddingClassName ++ ";\n"
 
 insertBRNodeName :: HqdmRelations.RelationId -> [HqdmRelations.HqdmBinaryRelation] -> String
@@ -138,9 +138,9 @@ insertBRNodeName id brels = "\t" ++ (toString id) ++ "[" ++ (toString id) ++ " <
 
 -- | mermaidEntitySupertypeTree
 -- From all the triples given by lookupSupertypes find all the supertypes of a given node Id
--- (supplied as a [[id]]). This takes hqdm type triples as [HqdmTriple].
+-- (supplied as a [[id]]). This takes hqdm type triples as [BinaryRelation].
 -- The ouput is a list of mermaid nodes and connections between them.
-mermaidEntitySupertypeTree :: [[HqdmLib.Id]] -> [HqdmLib.HqdmTriple] -> String -> String
+mermaidEntitySupertypeTree :: [[HqdmLib.Id]] -> [HqdmLib.BinaryRelation] -> String -> String
 mermaidEntitySupertypeTree ids hqdm mmNodes= go ids hqdm mmNodes
   where
     nextLayer = last ids
@@ -160,9 +160,9 @@ mermaidEntitySupertypeTree ids hqdm mmNodes= go ids hqdm mmNodes
 
 -- | mermaidEntityEulerTree
 -- From all the triples given by lookupSupertypes find all the supertypes of a given node Id
--- (supplied as a [[id]]). This takes hqdm type triples as [HqdmTriple].
+-- (supplied as a [[id]]). This takes hqdm type triples as [BinaryRelation].
 -- The ouput is a list of mermaid nodes and connections between them.
-mermaidEntityEulerTree :: [[HqdmLib.Id]] -> [HqdmLib.HqdmTriple] -> String -> String
+mermaidEntityEulerTree :: [[HqdmLib.Id]] -> [HqdmLib.BinaryRelation] -> String -> String
 mermaidEntityEulerTree ids hqdm mmNodes = go ids hqdm mmNodes
   where
     nextLayer = last ids
@@ -179,7 +179,7 @@ mermaidEntityEulerTree ids hqdm mmNodes = go ids hqdm mmNodes
 
 -- | mermaidSuperRelationPathsToUniversalRelation
 -- From all the Binary Relations given find all the BR supertypes of a given RelationId
--- (supplied as a [[RelationId]]). This takes only has_supertype statements as [HqdmTriple].
+-- (supplied as a [[RelationId]]). This takes only has_supertype statements as [BinaryRelation].
 -- The ouput is a list of mermaid nodes and connections between them.
 -- Scratch: HqdmRelations.getPureRelationId $ head (HqdmRelations.findBrelFromId y brels)
 mermaidSuperRelationPathsToUniversalRelation :: [[RelationId]] -> [HqdmBinaryRelation] -> String -> String
@@ -208,7 +208,7 @@ fromUuid = toString
 
 -- | mermaidSubRelationPathsWithLayerCount
 -- From all the Binary Relations given find all the BR supertypes of a given RelationId
--- (supplied as a [[RelationId]]). This takes only has_supertype statements as [HqdmTriple].
+-- (supplied as a [[RelationId]]). This takes only has_supertype statements as [BinaryRelation].
 -- The ouput is a list of mermaid nodes and connections between them.
 -- Scratch: HqdmRelations.getPureRelationId $ head (HqdmRelations.findBrelFromId y brels)
 {-mermaidSubRelationPathsWithLayerCount :: [[RelationId]] -> [HqdmBinaryRelation] -> Int -> String -> String

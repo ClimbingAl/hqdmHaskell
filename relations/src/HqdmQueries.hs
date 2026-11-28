@@ -94,33 +94,33 @@ memberOfKind = fromJust $ fromString "6e23c714-9241-4132-aa7b-82391c6a60b7"
 -- Filter the given HqdmAllAsData joined triples by a given set of relations (relSet)
 -- This filtering is done by finding the all the sub-binary relation sets of the given set
 -- and returning only the joined triples that are ordered pairs from those sets.
-filterRelsBy :: HqdmRelations.RelationId -> [HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+filterRelsBy :: HqdmRelations.RelationId -> [HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 filterRelsBy relSet tpls brels = go tpls
     where
         subBrels = concat $ HqdmRelations.findSubBinaryRelationTreeFast' [[relSet]] brels
 
         go tpls = [values | values <- tpls, HqdmLib.predicate values `elem` subBrels]
 
-filterRelsByPart::[HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+filterRelsByPart::[HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 filterRelsByPart = filterRelsBy part
 
-filterRelsBySet::[HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+filterRelsBySet::[HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 filterRelsBySet = filterRelsBy set
 
-filterRelsByBeginning::[HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+filterRelsByBeginning::[HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 filterRelsByBeginning = filterRelsBy beginning
 
-filterRelsByEnding::[HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+filterRelsByEnding::[HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 filterRelsByEnding = filterRelsBy ending
 
-filterRelsByAttribute::[HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+filterRelsByAttribute::[HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 filterRelsByAttribute = filterRelsBy attribute
 
-filterRelsByNameAttribute::[HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+filterRelsByNameAttribute::[HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 filterRelsByNameAttribute = filterRelsBy nameAttribute
 
 -- filterRelsBy BrelId and RangeId
-filterRelsByBrelAndRangeId :: HqdmRelations.RelationId -> HqdmLib.Id -> [HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.HqdmTriple]
+filterRelsByBrelAndRangeId :: HqdmRelations.RelationId -> HqdmLib.Id -> [HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> [HqdmLib.BinaryRelation]
 filterRelsByBrelAndRangeId relSet rangeId tpls brels = go tpls
     where
         subBrels = concat $ HqdmRelations.findSubBinaryRelationTreeFast' [[relSet]] brels
@@ -128,7 +128,7 @@ filterRelsByBrelAndRangeId relSet rangeId tpls brels = go tpls
         go tpls = [values | values <- tpls, (HqdmLib.predicate values `elem` subBrels) && (HqdmLib.object values == rangeId)]
 
 -- Named Object Type Filter
-filterForObjectOfType::[HqdmLib.HqdmTriple] -> HqdmLib.Id -> [UUID] 
+filterForObjectOfType::[HqdmLib.BinaryRelation] -> HqdmLib.Id -> [UUID] 
 filterForObjectOfType tpls typeName = [HqdmLib.subject values | values <- tpls, (typeName == HqdmLib.object values) && (hqdmTypeRel == HqdmLib.predicate values)]
 
 -- | transitiveQueryFromLeft
@@ -137,7 +137,7 @@ filterForObjectOfType tpls typeName = [HqdmLib.subject values | values <- tpls, 
 --    tpls    : The dataset that contains the objects (as triples) to be queried
 --    newNodeIds : The nodeId (or nodeIds) that the query is being made from (initially this may just be a single node)
 --    nodeIds : The accumulated list of results
-transitiveQueryFromLeft::[HqdmRelations.RelationId] -> [HqdmLib.HqdmTriple] -> [HqdmLib.Id] -> [[HqdmLib.Id]] -> [[HqdmLib.Id]]
+transitiveQueryFromLeft::[HqdmRelations.RelationId] -> [HqdmLib.BinaryRelation] -> [HqdmLib.Id] -> [[HqdmLib.Id]] -> [[HqdmLib.Id]]
 transitiveQueryFromLeft relSet tpls newNodeIds nodeIds = go relSet tpls nodeIds
   where
     connectedNodes = [HqdmLib.object values | values <- tpls, (HqdmLib.predicate values  `elem` relSet) && (HqdmLib.subject values `elem` newNodeIds)]
@@ -154,7 +154,7 @@ transitiveQueryFromLeft relSet tpls newNodeIds nodeIds = go relSet tpls nodeIds
 --    tpls    : The dataset that contains the objects (as triples) to be queried
 --    newNodeIds : The nodeId (or nodeIds) that the query is being made from (initially this may just be a single node)
 --    nodeIds : The accumulated list of results
-transitiveQueryFromRight::[HqdmRelations.RelationId] -> [HqdmLib.HqdmTriple] -> [HqdmLib.Id] -> [[HqdmLib.Id]] -> [[HqdmLib.Id]]
+transitiveQueryFromRight::[HqdmRelations.RelationId] -> [HqdmLib.BinaryRelation] -> [HqdmLib.Id] -> [[HqdmLib.Id]] -> [[HqdmLib.Id]]
 transitiveQueryFromRight relSet tpls newNodeIds nodeIds = go relSet tpls nodeIds
   where
     connectedNodes = [HqdmLib.subject values | values <- tpls, (HqdmLib.predicate values  `elem` relSet) && (HqdmLib.object values `elem` newNodeIds)]

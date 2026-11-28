@@ -25,7 +25,7 @@ import HqdmRelations (
     )
 
 import HqdmLib (
-    HqdmTriple(..)
+    BinaryRelation(..)
     )
 
 -- from bytestring
@@ -55,8 +55,8 @@ main = do
     let relationsInputModel =  fromRight [] hqdmRelationSets
 
     -- Load HqdmAllAsData
-    hqdmTriples <- fmap V.toList . decode @HqdmTriple NoHeader <$> BL.readFile hqdmInputFilename
-    let hqdmInputModel = fromRight [] hqdmTriples
+    binaryRelations <- fmap V.toList . decode @BinaryRelation NoHeader <$> BL.readFile hqdmInputFilename
+    let hqdmInputModel = fromRight [] binaryRelations
 
     -- Query the superRelationPath to the Universal Relation Set (Test will be False if this doesn't always resolve in a path to the Universal Relation Set)
     let superBRPaths = fmap (\ x -> superRelationPathsToUniversalRelation [[getPureRelationId x]] relationsInputModel ) relationsInputModel

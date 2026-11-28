@@ -22,7 +22,7 @@ module Main (main) where
 
 import HqdmLib
     ( Id,
-      HqdmTriple(..),
+      BinaryRelation(..),
       RelationPair(..),
       HqdmHasSupertype,
       FromRecord,
@@ -77,8 +77,8 @@ main = do
 
     csvData <- BL.readFile hqdmInputFilename
 
-    -- Decode returns an Either String (V.Vector HqdmTriple)
-    let decodeResult = decode @HqdmLib.HqdmTriple NoHeader csvData
+    -- Decode returns an Either String (V.Vector BinaryRelation)
+    let decodeResult = decode @HqdmLib.BinaryRelation NoHeader csvData
 
     case decodeResult of
         Left err -> do
@@ -95,9 +95,9 @@ main = do
             putStr "Number of ids is:\n\n"
             print (length uniqueNodes)
 
-    hqdmTriples <- fmap V.toList . decode @HqdmLib.HqdmTriple NoHeader <$> BL.readFile hqdmInputFilename
+    binaryRelations <- fmap V.toList . decode @HqdmLib.BinaryRelation NoHeader <$> BL.readFile hqdmInputFilename
 
-    let hqdmInputModel = fromRight [] hqdmTriples
+    let hqdmInputModel = fromRight [] binaryRelations
     --print hqdmInputModel
     putStr "\n\nLoaded Data\n\n"
 
@@ -207,7 +207,7 @@ main = do
     -- Use this to output HQDM Constants for use in HqdmIds.hs.  Beware class::String.  Must change to something else like hqdmClass.
     putStr hqdmConstants
 
-    -- Test the lookupHqdmIdsFromTypePredicates :: [HqdmTriple] -> String -> [Id] function
+    -- Test the lookupHqdmIdsFromTypePredicates :: [BinaryRelation] -> String -> [Id] function
     let idOfThing = HqdmLib.lookupHqdmIdsFromTypePredicates hqdmInputModel (fromJust $ fromString "ba93796a-c576-57ef-b307-64d3c7bf5324")
     putStr "\n\nId of thing is:\n"
     print (head idOfThing)

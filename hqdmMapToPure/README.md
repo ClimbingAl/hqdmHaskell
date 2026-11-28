@@ -5,8 +5,8 @@ A command line tool to convert Magma Core data exported as triples (in a CSV fil
 ## General mapping process
 
 1. Export `subject -> predicate -> object` statements from Magma Core (or whatever source is being used)
-  - If Fuseki is being used then there is a CSV export feature.  This seems to decorate the exported IRIs and strings with additional spaces, inverted commas and commas.  A Python script, [PrepareHqdmTriplesForImport.py
-](https://github.com/ClimbingAl/hqdmHaskell/blob/main/hqdmMapToPure/PrepareHqdmTriplesForImport.py), is provded in this repo to clean up CSVs exported from Fuseki to make them comatible with the standard Haskell CSV file import library `Data.Csv`.
+  - If Fuseki is being used then there is a CSV export feature.  This seems to decorate the exported IRIs and strings with additional spaces, inverted commas and commas.  A Python script, [PrepareBinaryRelationsForImport.py
+](https://github.com/ClimbingAl/hqdmHaskell/blob/main/hqdmMapToPure/PrepareBinaryRelationsForImport.py), is provded in this repo to clean up CSVs exported from Fuseki to make them comatible with the standard Haskell CSV file import library `Data.Csv`.
 
 Using the `hqdmMapToPure` command line tool:
 

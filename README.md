@@ -48,7 +48,7 @@ The original generation of hqdmAllAsData was done using MagmaCore and pseudo-rel
 When processed these triples are loaded using the following new data type, with `Id` being a <ins>Haskell type</ins> synonym of the `String` <ins>Haskell type</ins>:
 
 ```haskell
-    data HqdmTriple = HqdmTriple
+    data BinaryRelation = BinaryRelation
       { subject :: !Id,
         predicate :: !Id,
         object :: !Id

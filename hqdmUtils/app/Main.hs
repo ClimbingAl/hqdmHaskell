@@ -174,7 +174,7 @@ main = do
 
   {-
   -- Now trial the temporalAlgebra test dataset and functionj
-  temporalAlgebraTestTriples <- fmap V.toList . decode @HqdmLib.HqdmTriple NoHeader <$> BL.readFile temporalAlgebraTestFilename
+  temporalAlgebraTestTriples <- fmap V.toList . decode @HqdmLib.BinaryRelation NoHeader <$> BL.readFile temporalAlgebraTestFilename
   let temporalAlgebraTestModel = fromRight [] temporalAlgebraTestTriples
   let convertedTAStrings = StringUtils.listRemoveDuplicates $ StringUtils.stringTuplesFromTriples temporalAlgebraTestModel []
   let finalTAMap = Map.fromList convertedTAStrings

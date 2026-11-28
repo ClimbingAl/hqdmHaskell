@@ -19,7 +19,7 @@
 
 module HqdmLib
   ( Id,
-    HqdmTriple(..),
+    BinaryRelation(..),
     RelationPair(..),
     HqdmHasSupertype,
     FromRecord,
@@ -61,7 +61,7 @@ module HqdmLib
     printableRelationPairs,
     printableRelationPairList,
     exportAsTriples,
-    csvTriplesFromHqdmTriples,
+    csvTriplesFromBinaryRelations,
     screenCharOffset,
     fmtString,
     deleteItemsFromList,
@@ -78,15 +78,15 @@ import Data.UUID (UUID, fromString, toString, nil, toASCIIBytes)
 import Data.Maybe (fromJust, fromMaybe)
 import Data.Containers.ListUtils (nubOrd)
 
-data HqdmTriple = HqdmTriple
+data BinaryRelation = BinaryRelation
   { subject :: !Id,   -- domainElement
     predicate :: !Id, -- binaryRelation
     object :: !Id     -- rangeElement
   }
   deriving (Show, Eq, Ord, Generic)
 
-instance FromRecord HqdmTriple
-instance ToRecord HqdmTriple
+instance FromRecord BinaryRelation
+instance ToRecord BinaryRelation
 
 -- | String version for import/export of pre-mapped triples (e.g. Linked Data RDF Triples)
 -- Note: Although "RDF" is used in the data type name, it expects that the URL part of RDF
@@ -122,7 +122,7 @@ type Object = UUID
 
 type Predicate = UUID
 
-type HqdmHasSupertype = HqdmTriple
+type HqdmHasSupertype = BinaryRelation
 
 -- Names of relations relevant to importing triples
 
@@ -147,22 +147,22 @@ screenCharOffset = 100
 nodeIdentityTest :: String -> Bool
 nodeIdentityTest x = length x == 36 && ('-' `elemIndices` x) == [8, 13, 18, 23]
 
-getSubjects :: [HqdmTriple] -> [Id]
+getSubjects :: [BinaryRelation] -> [Id]
 getSubjects = map subject
 
-getPredicates :: [HqdmTriple] -> [Predicate]
+getPredicates :: [BinaryRelation] -> [Predicate]
 getPredicates = map predicate
 
-getObjects :: [HqdmTriple] -> [Object]
+getObjects :: [BinaryRelation] -> [Object]
 getObjects xs = map object xs -- Can't Eta reduce due to "object" name collision
 
 uniqueIds :: [Id] -> [Id]
 uniqueIds xs = [x | (x, y) <- zip xs [0 ..], x `notElem` take y xs]
 
-uniqueTriples :: [HqdmTriple] -> [HqdmTriple]
+uniqueTriples :: [BinaryRelation] -> [BinaryRelation]
 uniqueTriples xs = [x | (x, y) <- zip xs [0 ..], x `notElem` take y xs]
 
-uniqueTriplesOrd :: [HqdmTriple] -> [HqdmTriple]
+uniqueTriplesOrd :: [BinaryRelation] -> [BinaryRelation]
 uniqueTriplesOrd = nubOrd
 
 -----------------------------------------------------------------------------------
@@ -212,46 +212,46 @@ deleteItemsFromList fromList itemsToRemove = [x | x <- fromList, x `notElem` ite
 
 -- | lookupHqdmOne
 -- Find all the triples that have the given node Id (subject).
-lookupHqdmOne :: Id -> [HqdmTriple] -> [HqdmTriple]
+lookupHqdmOne :: Id -> [BinaryRelation] -> [BinaryRelation]
 lookupHqdmOne x tpls = [values | values <- tpls, x == subject values]
 
 -- | lookupAllRelsToId
 -- Find all the triples that have the given node Id in the object position.
 -- i.e. Obtain all relationships to the given node Id. 
-lookupAllRelsToId :: Id -> [HqdmTriple] -> [HqdmTriple]
+lookupAllRelsToId :: Id -> [BinaryRelation] -> [BinaryRelation]
 lookupAllRelsToId x tpls = [values | values <- tpls, x == object values]
 
 -- | relationPairs
 -- Take a list of triples (typically with the same node Id from lookupHqdmOne) and return a list of the relation pairs.
-relationPairs :: [HqdmTriple] -> [RelationPair]
+relationPairs :: [BinaryRelation] -> [RelationPair]
 relationPairs = fmap (\x -> RelationPair (predicate x) (object x))
 
 -- | lookupHqdmTypeFromAll
 -- From the complete set of HQDM triples with a given node Id (subject), from lookupHqdmOne, find the type name of the given Node Id.
-lookupHqdmTypeFromAll :: [HqdmTriple] -> UUID -> [UUID]
+lookupHqdmTypeFromAll :: [BinaryRelation] -> UUID -> [UUID]
 lookupHqdmTypeFromAll hqdmAll nodeId = [object values | values <- hqdmAll, (hqdmTypeId == predicate values) && (nodeId == subject values)]
 
 -- | lookupHqdmTypeIdFromName
 -- From a set of HQDM AllAsData triples, find the ObjectId from a given Type Name
-lookupHqdmTypeIdFromName :: [HqdmTriple] -> UUID -> Maybe UUID
+lookupHqdmTypeIdFromName :: [BinaryRelation] -> UUID -> Maybe UUID
 lookupHqdmTypeIdFromName hqdmAll typeName = headIfUUIDPresent [subject values | values <- hqdmAll, (hqdmTypeId == predicate values) && (typeName == object values)]
 
-lookupHqdmTypeNameFromId :: [HqdmTriple] -> UUID -> Maybe UUID
+lookupHqdmTypeNameFromId :: [BinaryRelation] -> UUID -> Maybe UUID
 lookupHqdmTypeNameFromId hqdmAll typeId = headIfUUIDPresent [object values | values <- hqdmAll, (hqdmTypeId == predicate values) && (typeId == subject values)]
 
 -- | lookupHqdmType
 -- From the triples with a given node Id (subject), from lookupHqdmOne, find the object with the predicate type.
-lookupHqdmType :: [HqdmTriple] -> Maybe UUID
+lookupHqdmType :: [BinaryRelation] -> Maybe UUID
 lookupHqdmType obj = headIfUUIDPresent ([object values | values <- obj, hqdmTypeId == predicate values])
 
 -- | lookupHqdmName
 -- From the triples with a given node Id (subject), from lookupHqdmOne, find the object with the predicate dataEntityName.
-lookupHqdmName :: [HqdmTriple] -> Maybe UUID
+lookupHqdmName :: [BinaryRelation] -> Maybe UUID
 lookupHqdmName obj = headIfUUIDPresent $ [object values | values <- obj, hqdmDataEntityName == predicate values]
 
 -- | lookupHqdmIdsFromTypePredicates
 -- From the triples with a given node Id (subject), from lookupHqdmOne, find the object with the predicate type.
-lookupHqdmIdsFromTypePredicates :: [HqdmTriple] -> UUID -> [Id]
+lookupHqdmIdsFromTypePredicates :: [BinaryRelation] -> UUID -> [Id]
 lookupHqdmIdsFromTypePredicates objs typeName = [subject values | values <- objs, (hqdmTypeId == predicate values) && (typeName == object values)]
 
 
@@ -260,17 +260,17 @@ toStringForced id = toString ( fromJust id )
 
 -- | findHqdmTypeNamesInList
 -- Find the type names of each given node Id (subject).
-findHqdmTypeNamesInList :: [Id] -> [HqdmTriple] -> [String]
+findHqdmTypeNamesInList :: [Id] -> [BinaryRelation] -> [String]
 findHqdmTypeNamesInList ids hqdmModel = fmap (\ x -> toStringForced $ lookupHqdmType $ lookupHqdmOne x hqdmModel) ids
 
 -- | findHqdmNamesInList
 -- Find the data entity names of each given node Id (subject).
-findHqdmNamesInList :: [Id] -> [HqdmTriple] -> [String]
+findHqdmNamesInList :: [Id] -> [BinaryRelation] -> [String]
 findHqdmNamesInList ids hqdmModel = fmap (\ x -> toStringForced $ lookupHqdmName $ lookupHqdmOne x hqdmModel) ids
 
 -- | lookupSubtypes
 -- From all the triples that have the has_supertype or has_superclass predicate.
-lookupSubtypes :: [HqdmTriple] -> [HqdmHasSupertype]
+lookupSubtypes :: [BinaryRelation] -> [HqdmHasSupertype]
 lookupSubtypes list =
   [
     values
@@ -280,7 +280,7 @@ lookupSubtypes list =
 
 -- | lookupSubtypeOf
 -- From all the triples given by lookupSubtypes find the subtypes of a given node Id.
--- This takes only has_supertype statements as [HqdmTriple]
+-- This takes only has_supertype statements as [BinaryRelation]
 lookupSubtypeOf :: Id -> [HqdmHasSupertype] -> [Id]
 lookupSubtypeOf x list = [subject values | values <- list, x == object values && ((hqdmHasSupertypeId == predicate values) || (hqdmHasSuperclassId == predicate values))]
 
@@ -293,7 +293,7 @@ lookupSubtypesOf (id : ids) list = lookupSubtypeOf id list : lookupSubtypesOf id
 
 -- | lookupSupertypOf
 -- From all the triples given by lookupSubtypes find the supertypes of a given node Id.
--- This takes only has_supertype statements as [HqdmTriple]
+-- This takes only has_supertype statements as [BinaryRelation]
 lookupSupertypeOf :: Id -> [HqdmHasSupertype] -> [Id]
 lookupSupertypeOf x list = [object values | values <- list, x == subject values && ((hqdmHasSupertypeId == predicate values) || (hqdmHasSuperclassId == predicate values))]
 
@@ -306,12 +306,12 @@ lookupSupertypesOf (id : ids) list = lookupSupertypeOf id list : lookupSupertype
 
 -- | findHqdmTypesInList
 -- Find the type names of the Node Ids supplied as a list of Strings.  Takes HQDM AllAsData as input.
-findHqdmTypesInList :: [Id] -> [HqdmTriple] -> [Id]
+findHqdmTypesInList :: [Id] -> [BinaryRelation] -> [Id]
 findHqdmTypesInList xs hqdmIn = fmap (\ x -> fromMaybe nil (lookupHqdmType (lookupHqdmOne x hqdmIn))) xs
 
 -- | findSupertypeTree
 -- From all the triples given by lookupSupertypes find all the supertypes of a given node Id
--- (supplied as a [[id]]). This takes only has_supertype statements as [HqdmTriple].
+-- (supplied as a [[id]]). This takes only has_supertype statements as [BinaryRelation].
 -- The ouput is a list of layers from the supplied subtype to the termination empty layer
 -- above thing.
 findSupertypeTree :: [[Id]] -> [HqdmHasSupertype] -> [[Id]]
@@ -335,7 +335,7 @@ findSupertypeTree ids hqdm = go ids hqdm
 fmtString :: [Char] -> [Char]
 fmtString x = replicate (screenCharOffset - div (length x) 2) ' ' ++ x
 
-printableTypeTree :: [[Id]] -> [HqdmTriple] -> String -> String
+printableTypeTree :: [[Id]] -> [BinaryRelation] -> String -> String
 printableTypeTree tree hqdmModel textTree
   | null (take 1 tree) = textTree
   | otherwise =
@@ -346,7 +346,7 @@ printableTypeTree tree hqdmModel textTree
 
 -- | findSubtypeTree
 -- From all the triples given by lookupSubtypes find the subtypes (and sub-classes) of a given node Id.
--- This takes only has_supertype statements as [HqdmTriple]
+-- This takes only has_supertype statements as [BinaryRelation]
 findSubtypeTree :: [[Id]] -> [HqdmHasSupertype] -> [[Id]]
 findSubtypeTree ids hqdmStl = go ids hqdmStl
   where
@@ -366,7 +366,7 @@ findSubtypeTree ids hqdmStl = go ids hqdmStl
 --
 -- Input: A given hqdm node id of the desired type.
 -- Output: List of accumulated relations down the stack.
-findInheritedRels :: [Id] -> [HqdmTriple] -> [[RelationPair]] -> [[RelationPair]]
+findInheritedRels :: [Id] -> [BinaryRelation] -> [[RelationPair]] -> [[RelationPair]]
 findInheritedRels [] _ rels = rels
 findInheritedRels tree hqdmModel rels =
   let nextType = headIfUUIDPresent tree
@@ -374,7 +374,7 @@ findInheritedRels tree hqdmModel rels =
   in findInheritedRels (tail tree) hqdmModel (rels ++ [newRels])
 
 -- Speed optimised version that avoids the ++ accumulator that has O(N^2) cost  This version has O(N) cost.
-findInheritedRels' :: [Id] -> [HqdmTriple] -> [[RelationPair]] -> [[RelationPair]]
+findInheritedRels' :: [Id] -> [BinaryRelation] -> [[RelationPair]] -> [[RelationPair]]
 findInheritedRels' tree hqdmModel initialRels =
   -- 1. The Wrapper: calls the worker with an empty accumulator, 
   --    then appends the reversed results to the initialRels.
@@ -400,7 +400,7 @@ printableCollapsedList [] = [" "]
 printableCollapsedList cl = fmap ("\n    " ++) cl
 
 -- | printableRelationPair
--- Take a RelationPair, find the Type Name from the list of HqdmTriple triples and then emit the
+-- Take a RelationPair, find the Type Name from the list of BinaryRelation triples and then emit the
 -- predicate and type name as a joined String.
 printableRelationPair :: RelationPair -> String
 printableRelationPair rp = "    " ++ toString (p rp) ++ " " ++ toString (o rp) ++ "\n"
@@ -418,18 +418,18 @@ printableRelationPairs :: [[RelationPair]] -> String
 printableRelationPairs rpls = foldl (++) "\n" (fmap printableRelationPairList rpls)
 
 -- | exportAsTriples
--- Take a list of tuples as [(NodeId, [RelationPair])] and emit a list of triples as [HqdmTriple]
+-- Take a list of tuples as [(NodeId, [RelationPair])] and emit a list of triples as [BinaryRelation]
 -- exportAsTriples tpls
--- = fmap (\ x -> (HqdmTriple (fst tpl) (p x) (o x)))  (snd tpl): exportAsTriples tpls
+-- = fmap (\ x -> (BinaryRelation (fst tpl) (p x) (o x)))  (snd tpl): exportAsTriples tpls
 -- OR
 -- = map
 --      (\ tpl
---         -> fmap (\ x -> HqdmTriple (fst tpl) (p x) (o x)) (snd tpl))
+--         -> fmap (\ x -> BinaryRelation (fst tpl) (p x) (o x)) (snd tpl))
 --      tpls
-exportAsTriples :: [(Id, [RelationPair])] -> [[HqdmTriple]]
+exportAsTriples :: [(Id, [RelationPair])] -> [[BinaryRelation]]
 exportAsTriples = map
       (\ tpl
-         -> fmap (\ x -> HqdmTriple (fst tpl) (p x) (o x)) (snd tpl))
+         -> fmap (\ x -> BinaryRelation (fst tpl) (p x) (o x)) (snd tpl))
 
-csvTriplesFromHqdmTriples :: [HqdmTriple] -> [String]
-csvTriplesFromHqdmTriples = fmap (\ x -> toString (subject x) ++ "," ++ toString (predicate x) ++ "," ++ toString (object x) ++ "\n")
+csvTriplesFromBinaryRelations :: [BinaryRelation] -> [String]
+csvTriplesFromBinaryRelations = fmap (\ x -> toString (subject x) ++ "," ++ toString (predicate x) ++ "," ++ toString (object x) ++ "\n")

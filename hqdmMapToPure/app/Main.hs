@@ -36,10 +36,10 @@ import HqdmRelations (
     )
 
 import HqdmLib (
-    HqdmTriple (..),
-    HqdmTriple (subject, predicate, object),
+    BinaryRelation (..),
+    BinaryRelation (subject, predicate, object),
     HqdmRDFTriple (sub, pred, obj, HqdmRDFTriple),
-    csvTriplesFromHqdmTriples,
+    csvTriplesFromBinaryRelations,
     getSubjects,
     lookupHqdmIdsFromTypePredicates,
     lookupHqdmOne,
@@ -105,8 +105,8 @@ main = do
     let outputFile = fileList!!3
 
     -- Load HqdmAllAsData
-    hqdmTriples <- fmap V.toList . decode @HqdmTriple NoHeader <$> BL.readFile inputEntityTypeFilePath
-    let hqdmInputModel = fromRight [] hqdmTriples
+    binaryRelations <- fmap V.toList . decode @BinaryRelation NoHeader <$> BL.readFile inputEntityTypeFilePath
+    let hqdmInputModel = fromRight [] binaryRelations
 
     hqdmTypeNames <- fmap V.toList . decode @(UUID, String) NoHeader <$> BL.readFile (replaceFileName inputEntityTypeFilePath ("stringMap_" ++ (takeFileName (inputEntityTypeFilePath))))
     let hqdmStringMap = Map.fromList (fromRight [] hqdmTypeNames)
@@ -146,7 +146,7 @@ main = do
     let joinedResultsAllIds =
             hqdmSwapAnyRelationNamesForIdsStrict mappedPredicatestoUuids hqdmInputModel relationsInputModel
 
-    writeFile outputFile (concat $ csvTriplesFromHqdmTriples joinedResultsAllIds)
+    writeFile outputFile (concat $ csvTriplesFromBinaryRelations joinedResultsAllIds)
     writeFile stringMapFile (concatMap (\(uuid, val) -> show uuid ++ "," ++ val ++ "\n") (Map.toList stringMapForOutput))
 
     putStr "\n\nExport to output files complete.\n\n**DONE**\n\n"

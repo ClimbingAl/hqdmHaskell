@@ -29,8 +29,8 @@ import qualified StringUtils (
  )
 
 import qualified HqdmLib ( 
-  HqdmTriple(..),
-  HqdmTriple(subject, predicate, object),
+  BinaryRelation(..),
+  BinaryRelation(subject, predicate, object),
   lookupHqdmOne,
   nodeIdentityTest )
 
@@ -71,7 +71,7 @@ main = do
   hqdmRelationSets <- fmap V.toList . decode @HqdmBinaryRelation NoHeader <$> BL.readFile hqdmRelationsInputFilename
   let relationsInputModel =  csvRelationsToPure $ fromRight [] hqdmRelationSets
 
-  temporalAlgebraTestTriples <- fmap V.toList . decode @HqdmLib.HqdmTriple NoHeader <$> BL.readFile temporalAlgebraTestFilename
+  temporalAlgebraTestTriples <- fmap V.toList . decode @HqdmLib.BinaryRelation NoHeader <$> BL.readFile temporalAlgebraTestFilename
   let temporalAlgebraTestModel = fromRight [] temporalAlgebraTestTriples
   let convertedTAStrings = StringUtils.listRemoveDuplicates $ StringUtils.stringTuplesFromTriples temporalAlgebraTestModel []
   let finalTAMap = Map.fromList convertedTAStrings

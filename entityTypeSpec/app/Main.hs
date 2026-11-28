@@ -70,8 +70,8 @@ main = do
     hqdmRelationSets <- fmap V.toList . decode @HqdmBinaryRelation NoHeader <$> BL.readFile inputRelationsFile
     let relationsInputModel =  fromRight [] hqdmRelationSets
 
-    hqdmTriples <- fmap V.toList . decode @HqdmTriple NoHeader <$> BL.readFile inputEntityTypeFile
-    let hqdmInputModel = fromRight [] hqdmTriples
+    binaryRelations <- fmap V.toList . decode @BinaryRelation NoHeader <$> BL.readFile inputEntityTypeFile
+    let hqdmInputModel = fromRight [] binaryRelations
 
     let entityId = uuidOfEntityName (fileList!!2) hqdmInputModel
 
@@ -129,7 +129,7 @@ main = do
     putStr ("Read about it here: https://github.com/hqdmTop/hqdmFramework/wiki/" ++ fromUuid entityType ++ "\n\n")
 
 -- | uuidOfEntityName 
-uuidOfEntityName :: String -> [HqdmTriple] -> UUID
+uuidOfEntityName :: String -> [BinaryRelation] -> UUID
 uuidOfEntityName ip tpls
     | nodeIdentityTest ip = fromJust $ fromString ip
     | otherwise = head $ lookupHqdmIdsFromTypePredicates tpls (fromJust $ fromString ip)

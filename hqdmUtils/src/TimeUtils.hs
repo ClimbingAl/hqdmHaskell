@@ -53,8 +53,8 @@ import Network.Info
 
 import HqdmLib (
     Id,
-    HqdmTriple(..),
-    HqdmTriple(object),
+    BinaryRelation(..),
+    BinaryRelation(object),
     lookupHqdmOne
     )
 
@@ -71,7 +71,7 @@ import HqdmRelations (
 import Data.Bool (Bool (False))
 import Data.UUID (UUID, nil, null)
 
-headObjectIfTriplePresent :: [HqdmLib.HqdmTriple] -> HqdmLib.Id
+headObjectIfTriplePresent :: [HqdmLib.BinaryRelation] -> HqdmLib.Id
 headObjectIfTriplePresent x
   | not (Prelude.null x)   = HqdmLib.object $ head x
   | otherwise      = nil
@@ -178,7 +178,7 @@ data PointInTimeTemporalExtentCmp = Before | After | EqStart | EqEnd | During | 
 
 -- Expects [0:1] beginning and ending relations in the given Set. 
 -- Perhaps add a check that uid is indeed a v1 uuid and that the supplied list of triples is indeed for a single node
-pointInTimeCompareWithState :: HqdmLib.Id -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> PointInTimeTemporalExtentCmp
+pointInTimeCompareWithState :: HqdmLib.Id -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> PointInTimeTemporalExtentCmp
 pointInTimeCompareWithState uid relSet allRels brels = go uid
     where
         beginning = headObjectIfTriplePresent $ HqdmQueries.filterRelsByBeginning relSet brels
@@ -221,7 +221,7 @@ data TemporalExtentCmp =
     | AllenNull                 -- Some input condition is not met (e.g. no temporal bounds present or time format unresolvable)
     deriving (Eq, Enum, Show)
 
-getObjectAttribute :: HqdmLib.Id -> [HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> HqdmLib.Id
+getObjectAttribute :: HqdmLib.Id -> [HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> HqdmLib.Id
 getObjectAttribute obj tpls brels = headObjectIfTriplePresent $ HqdmQueries.filterRelsByAttribute (HqdmLib.lookupHqdmOne obj tpls) brels
 
 isUuidV1 :: UUID -> Bool
@@ -244,7 +244,7 @@ uuidV5Test uuid =
 -- | temporalOverlapTest
 -- Full state temporal-extent overlap test (based on Allen's Interval Agebra BUT also allowing for unbounded states)
 -- This is not a parthood test.  That is a relation-only query. 
-temporalOverlapTest :: [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple] -> [HqdmRelations.HqdmBinaryRelation] -> TemporalExtentCmp
+temporalOverlapTest :: [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation] -> [HqdmRelations.HqdmBinaryRelation] -> TemporalExtentCmp
 temporalOverlapTest [] _ _ _ = AllenNull
 temporalOverlapTest _ [] _ _ = AllenNull
 temporalOverlapTest _ _ [] _ = AllenNull
@@ -293,15 +293,15 @@ successor = fromJust $ fromString "53bac663-f7b4-4357-99ff-d5b41fa7e1bc"
 predecessor::HqdmRelations.RelationId
 predecessor = fromJust $ fromString "a39eb5aa-dacc-4477-9562-bf329f5df34d"
 
-generateSuccessorRelations :: [(HqdmLib.Id, String)] -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple]
+generateSuccessorRelations :: [(HqdmLib.Id, String)] -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation]
 generateSuccessorRelations [ ] y = y
-generateSuccessorRelations (x:xs) y = y ++ concatMap (\z -> [HqdmLib.HqdmTriple (fst x) successor (fst z)]) xs ++ generateSuccessorRelations xs y
+generateSuccessorRelations (x:xs) y = y ++ concatMap (\z -> [HqdmLib.BinaryRelation (fst x) successor (fst z)]) xs ++ generateSuccessorRelations xs y
 
-generatePredecessorRelations :: [(HqdmLib.Id, String)] -> [HqdmLib.HqdmTriple] -> [HqdmLib.HqdmTriple]
+generatePredecessorRelations :: [(HqdmLib.Id, String)] -> [HqdmLib.BinaryRelation] -> [HqdmLib.BinaryRelation]
 generatePredecessorRelations [ ] y = y
-generatePredecessorRelations (x:xs) y = y ++ concatMap (\z -> [HqdmLib.HqdmTriple (fst x) predecessor (fst z)]) xs ++ generatePredecessorRelations xs y
+generatePredecessorRelations (x:xs) y = y ++ concatMap (\z -> [HqdmLib.BinaryRelation (fst x) predecessor (fst z)]) xs ++ generatePredecessorRelations xs y
 
 -- | Ordered (Point_in_time ids, uuidv1 time) pairs used to generate Order relation triples
-generateOrderRelations :: [(HqdmLib.Id, String)] -> [HqdmLib.HqdmTriple]
+generateOrderRelations :: [(HqdmLib.Id, String)] -> [HqdmLib.BinaryRelation]
 generateOrderRelations ordTimeIds = generateSuccessorRelations ordTimeIds [] ++ generatePredecessorRelations (reverse ordTimeIds) []
 

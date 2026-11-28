@@ -40,7 +40,7 @@ import Data.Time.LocalTime (ZonedTime, zonedTimeToUTC)
 import Data.Time.Format.ISO8601 ( iso8601ParseM )
 import Data.Time.Clock
 import Data.Time.Clock.POSIX ( posixSecondsToUTCTime )
-import qualified  HqdmLib ( nodeIdentityTest, HqdmRDFTriple(..) )
+import qualified HqdmLib ( nodeIdentityTest, HqdmRDFTriple(..) )
 
 --unsafeFromString :: String -> UUID
 --unsafeFromString = fromJust . fromString

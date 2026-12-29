@@ -1,0 +1,277 @@
+
+
+
+
+ASCII Entity Type Inheritance Supertype Path To Thing from 'c99d8861-1c48-5bde-96c3-c95dcb2419aa' (b2471599-92bc-494d-8108-6be9895128a7):
+
+
+                                                                                 [ba93796a-c576-57ef-b307-64d3c7bf5324] 
+                                                                                                   ^
+                                                                                                  /|\
+                                                                                                   |
+                                                                                 [96e8c756-7198-55b3-a510-a7f674b661d9] 
+                                                                                                   ^
+                                                                                                  /|\
+                                                                                                   |
+                                                                                 [4f5be012-5cc5-5b96-92db-c38632b45a8b] 
+                                                                                                   ^
+                                                                                                  /|\
+                                                                                                   |
+                                                             [6cecc53c-7a8f-58d7-9b16-788b98774f83] [c3857771-d295-5cbd-93af-b8bad7092486] 
+                                                                                                   ^
+                                                                                                  /|\
+                                                                                                   |
+                                                             [a8e2a8bd-6032-5fb0-aa8d-821c8d86eef3] [028109ae-9a3c-5388-88a2-305ede1c19a6] 
+                                                                                                   ^
+                                                                                                  /|\
+                                                                                                   |
+                                                                                 [c8fd011e-1c18-5fc9-93d9-08af2a6fd210] 
+                                                                                                   ^
+                                                                                                  /|\
+                                                                                                   |
+                                                                                 [c99d8861-1c48-5bde-96c3-c95dcb2419aa] 
+ 
+
+Number of supertypes (including the specified the specified entity type): 9
+
+ASCII Entity Type Inheritance Subtype Path from 'c99d8861-1c48-5bde-96c3-c95dcb2419aa' (b2471599-92bc-494d-8108-6be9895128a7):
+
+
+
+
+Number of subtypes (including the specified the specified entity type): 1
+
+HQDM Relations expressed as Binary Relation Sets:
+
+1 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: e24858f8-1966-41e8-8e07-ccfe138c4757
+	Original Relation Name: represents
+	Range: e5ec5d9e-afea-44f7-93c9-699cd5072d90
+	Min Cardinality: 1
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+2 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 9121fed5-3ee3-4ffb-bb0c-b788c9f126ee
+	Original Relation Name: member_of
+	Range: a6fa4ee6-34d4-4a7c-9f52-d9df85cc5985
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+3 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 0a68a05a-6cb4-4a14-b1f7-0688f22eb041
+	Original Relation Name: member_of_
+	Range: 17f56403-3bbe-4529-b72e-dc47793983b9
+	Min Cardinality: 1
+	Max Cardinality: 1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+4 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 29083640-7524-4750-8bb7-b228e8df7983
+	Original Relation Name: consists_of_
+	Range: fcae9992-8838-447e-a530-5f63aab304b2
+	Min Cardinality: 1
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+5 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: d60aefa6-c830-4bca-b6a3-4bae917e66fe
+	Original Relation Name: consists_of
+	Range: 4e292a65-9a0d-4bfa-9e4f-16ae238c2627
+	Min Cardinality: 1
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+6 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 6fdb2297-799a-451c-bf2a-2aab07bc199a
+	Original Relation Name: temporal__part_of
+	Range: dd8359c4-0a2b-416a-af27-3bcb0551b41a
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+7 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 8c1273b9-049f-4372-a93d-55343b60f32e
+	Original Relation Name: part_of_possible_world
+	Range: a5dc8c36-56fc-44c2-909b-7592b1f44fd7
+	Min Cardinality: 1
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+8 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 2e04cab8-a4d9-466b-b091-832c37b1e918
+	Original Relation Name: member_of_kind
+	Range: 4ab749af-25a0-4906-8783-9337a543dffa
+	Min Cardinality: 1
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+9 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: ac847e4d-5c14-4fb8-87e0-ade16119d42b
+	Original Relation Name: consists__of
+	Range: dd8359c4-0a2b-416a-af27-3bcb0551b41a
+	Min Cardinality: 0
+	Max Cardinality: 1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+10 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 18144400-eceb-40bb-8b7d-a5f5941ef5e9
+	Original Relation Name: ending
+	Range: 545b4541-8a34-46b8-8704-2265be0244c3
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+11 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: bc08b179-d6a6-4447-b3c7-80f456c9e990
+	Original Relation Name: beginning
+	Range: 545b4541-8a34-46b8-8704-2265be0244c3
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+12 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: ec24f103-2881-4a97-998a-1ab836896a5d
+	Original Relation Name: consists_of_participant
+	Range: 777b80e1-0474-42e3-9d3d-e3bc5c4cd313
+	Min Cardinality: 1
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+13 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: ee63127d-3fd0-449e-869c-c43c6c6c591a
+	Original Relation Name: part__of
+	Range: dd8359c4-0a2b-416a-af27-3bcb0551b41a
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+14 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 946a9630-9a00-4733-a697-43d12b999fce
+	Original Relation Name: member__of
+	Range: 4a8cba08-035c-4902-935b-26da61ed282c
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+15 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 359559eb-d035-4810-9aa4-122c69fb8249
+	Original Relation Name: temporal_part_of
+	Range: 58107227-267a-4f2e-a44a-25bb61c6a455
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+16 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: a782a2fe-51db-46f0-8750-6f2e909b410c
+	Original Relation Name: aggregated_into
+	Range: dd8359c4-0a2b-416a-af27-3bcb0551b41a
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+17 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 20af8c15-74a7-44c9-8431-64c43c5166e4
+	Original Relation Name: member_of
+	Range: 65f62d48-a12c-42f6-a4e6-ad69ff713444
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+18 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: a2f562dd-91d7-4604-b9b8-8f15c519976d
+	Original Relation Name: member_of
+	Range: d1671586-74bf-4c53-adcc-d585940b661b
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+19 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 9573a62e-ff52-499e-93b0-e8be4aad0d27
+	Original Relation Name: temporal_part_of
+	Range: 07d5cfb9-1dc5-41ca-bd9c-a298a16e6767
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+20 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 8e8cf727-83ac-436d-bcfa-44f40c815aec
+	Original Relation Name: member_of_kind
+	Range: 872000dc-f6b0-41db-a564-eb8f82f7a97c
+	Min Cardinality: 1
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+21 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: b193aa1b-ed3b-482d-8184-b3cec6d06d02
+	Original Relation Name: member_of
+	Range: b0432482-12dc-432c-ac56-828da404fb14
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+22 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 154860b6-5de6-44f5-9c73-cae13298fb19
+	Original Relation Name: member_of
+	Range: fabc65fd-5fe0-4f68-87bb-b4eb93eb2f1b
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+23 RELATION SPECIFICATION:
+	Domain: b2471599-92bc-494d-8108-6be9895128a7
+	Relation UUID: 149a5e75-0fbe-4715-831d-0fa884d78e1c
+	Original Relation Name: member_of
+	Range: bb6f6d3f-1ed1-41ab-942c-6b3667c5da37
+	Min Cardinality: 0
+	Max Cardinality: -1
+	Inverse: 00000000-0000-0000-0000-000000000000
+
+
+Read about it here: https://github.com/hqdmTop/hqdmFramework/wiki/c99d8861-1c48-5bde-96c3-c95dcb2419aa
+

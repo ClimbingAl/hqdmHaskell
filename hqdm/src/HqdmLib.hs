@@ -50,6 +50,7 @@ module HqdmLib
     lookupSupertypesOf,
     findHqdmTypesInList,
     findHqdmTypeNamesInList,
+    findHqdmTypeUUIDv5sInList,
     findHqdmNamesInList,
     findSupertypeTree,
     printableTypeTree,
@@ -254,7 +255,6 @@ lookupHqdmName obj = headIfUUIDPresent $ [object values | values <- obj, hqdmDat
 lookupHqdmIdsFromTypePredicates :: [BinaryRelation] -> UUID -> [Id]
 lookupHqdmIdsFromTypePredicates objs typeName = [subject values | values <- objs, (hqdmTypeId == predicate values) && (typeName == object values)]
 
-
 toStringForced :: Maybe UUID -> String
 toStringForced id = toString ( fromJust id )
 
@@ -262,6 +262,10 @@ toStringForced id = toString ( fromJust id )
 -- Find the type names of each given node Id (subject).
 findHqdmTypeNamesInList :: [Id] -> [BinaryRelation] -> [String]
 findHqdmTypeNamesInList ids hqdmModel = fmap (\ x -> toStringForced $ lookupHqdmType $ lookupHqdmOne x hqdmModel) ids
+
+-- Find the type names (UUIDv5) of each given node Id (subject).
+findHqdmTypeUUIDv5sInList :: [Id] -> [BinaryRelation] -> [UUID]
+findHqdmTypeUUIDv5sInList ids hqdmModel = fmap (\ x -> fromJust (lookupHqdmType $ lookupHqdmOne x hqdmModel)) ids
 
 -- | findHqdmNamesInList
 -- Find the data entity names of each given node Id (subject).

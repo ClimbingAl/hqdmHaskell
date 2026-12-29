@@ -14,6 +14,7 @@
 
 
 module StringUtils (
+    StringOrUUID(..),
     addNewEntryIfNotInMap,
     createEmptyUuidMap,
     listRemoveDuplicates,
@@ -24,7 +25,8 @@ module StringUtils (
     uuidV5FromString,
     uuidV5StringTest,
     joinStringsFromMap,
-    stringTuplesFromTriples
+    stringTuplesFromTriples,
+    uuidStringTest
     ) where
 
 import Data.List (nub, find)
@@ -156,3 +158,22 @@ uuidV5StringTest str = go
         go
             | isNothing uuid = False
             | otherwise = Data.UUID.Util.version (fromJust uuid) == 5
+
+data StringOrUUID
+    = IsString
+    | IsUUIDv4
+    | IsUUIDv1
+    | IsUUIDv5
+    | Unknown
+    deriving (Show, Eq, Ord, Enum, Bounded)
+
+uuidStringTest :: String -> StringOrUUID
+uuidStringTest "" = Unknown
+uuidStringTest str = go
+    where
+        uuid = Data.UUID.fromString str
+        go
+            | isNothing uuid = IsString
+            | Data.UUID.Util.version (fromJust uuid) == 1 = IsUUIDv1
+            | Data.UUID.Util.version (fromJust uuid) == 4 = IsUUIDv4
+            | otherwise = IsUUIDv5
